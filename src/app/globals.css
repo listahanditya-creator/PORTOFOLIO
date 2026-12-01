@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #000000;
+  --grey: #a7a7a7;
+  --pink: #e6007e; /* deep pink for the small bold meta text */
+  --paper: #d4d4d4; /* project page background */
+
+  /* palette (from "colour pallete.jpg") — used only for the notes */
+  --red: #ff4433;
+  --orange: #f7962f;
+  --crimson: #a0122f;
+  --brown: #5e4a33;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-grey: var(--grey);
+  --color-paper: var(--paper);
+  --color-pink: var(--pink);
+  --font-sans: var(--font-body), Arial, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+
+/* big running text */
+.lede {
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.05rem);
+  line-height: 1.08;
+}
+
+/* small heavy grey block (contact / meta) */
+.meta {
+  font-stretch: 100%;
+  font-weight: 900;
+  font-size: 0.82rem;
+  line-height: 1.1;
+  color: var(--pink);
+}
+
+@layer components {
+  /* black box link — white on black, italic on hover */
+  .box {
+    background: #000;
+    color: #fff;
+    padding: 0 0.08em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .box:hover,
+  .box:focus-visible,
+  .box[aria-current="true"] {
+    font-style: italic;
+  }
+
+  .plain-link:hover,
+  .plain-link:focus-visible {
+    font-style: italic;
+  }
+}
+
+::selection { background: #000; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
