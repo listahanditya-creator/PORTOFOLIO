@@ -16,7 +16,7 @@ const coverOf = (item: PortfolioItem) =>
 const NOTE_COLORS = ["#ff4433", "#f7962f", "#a0122f", "#5e4a33"];
 const colorOf = (i: number) => NOTE_COLORS[i % NOTE_COLORS.length];
 
-type Pos = { x: number; y: number }; // px, top-left of the note
+type Pos = { x: number; y: number; tilt: number }; // px, top-left of the note; tilt in degrees
 
 // small seeded random so the first layout is the same on every visit
 function rng(seed: number) {
@@ -43,13 +43,15 @@ function looseGrid(n: number, w: number, noteW: number, noteH: number, rand: () 
     const r = Math.floor(i / cols);
     const x = c * cellW + slackX / 2 + (rand() - 0.5) * (slackX + noteW * 0.55);
     const y = 12 + r * rowH + (c % 2) * rowH * 0.3 + (rand() - 0.5) * noteH * 0.55;
-    return { x: Math.min(Math.max(0, x), w - noteW), y: Math.max(0, y) };
+    // lean both ways: neighbours tend to lean opposite, each by its own amount (1.5°–7°)
+    const sign = (c + r) % 2 === 0 ? 1 : -1;
+    const tilt = (rand() < 0.8 ? sign : -sign) * (1.5 + rand() * 5.5);
+    return { x: Math.min(Math.max(0, x), w - noteW), y: Math.max(0, y), tilt };
   });
   const rows = Math.ceil(n / cols);
   return { pos, h: rows * rowH + rowH * 0.45 };
 }
 
-const tiltOf = (i: number) => Math.sin(i * 12.9898) * 6; // degrees
 
 type Props = { items: PortfolioItem[]; categories: Category[] };
 
@@ -117,7 +119,7 @@ export default function PortfolioBoard({ items, categories }: Props) {
     const el = e.currentTarget;
     const x = Math.min(size.w - el.offsetWidth, Math.max(0, d.ox + dx));
     const y = Math.min(size.h - el.offsetHeight, Math.max(0, d.oy + dy));
-    setPos((p) => p.map((v, k) => (k === d.i ? { x, y } : v)));
+    setPos((p) => p.map((v, k) => (k === d.i ? { ...v, x, y } : v)));
   };
 
   const openFrom = (item: PortfolioItem, el: HTMLElement) => {
@@ -222,7 +224,7 @@ export default function PortfolioBoard({ items, categories }: Props) {
                   width: size.noteW,
                   left: pos[i].x,
                   top: pos[i].y,
-                  rotate: `${tiltOf(i)}deg`,
+                  rotate: `${pos[i].tilt}deg`,
                   zIndex: order.indexOf(i) + 1,
                   background: colorOf(i),
                   opacity: dim ? 0.12 : 1,
