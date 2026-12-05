@@ -54,8 +54,8 @@ export default function Gallery({ images, title }: { images: string[]; title: st
             <span>
               {index + 1} / {images.length}
             </span>
-            <button onClick={() => setIndex(null)} className="plain-link">
-              Close
+            <button onClick={() => setIndex(null)} aria-label="Close" title="Close" className="plain-link text-[1.6rem] leading-none">
+              ✕
             </button>
           </div>
           {images.length > 1 && (

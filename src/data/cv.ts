@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// CV CONTENT — from "Academic Curriculum Vitae_Eliesta Handitya_Updated2026.pdf"
+// CV CONTENT — from "Academic Curriculum Vitae_Eliesta Handitya_Updated2026.pdf" (5 Dec 2026 version)
 // Entries with `href` become clickable links; hovering shows a
 // thumbnail preview (`thumbnail` image in /public, or a color block).
 // ─────────────────────────────────────────────────────────────
@@ -12,6 +12,8 @@ export type CvEntry = {
   href?: string;
   thumbnail?: string;
   color?: string;
+  /** sub-items listed under the entry (e.g. the projects within a degree) */
+  subs?: { title: string; href?: string }[];
 };
 
 export type CvSection = { heading: string; entries: CvEntry[] };
@@ -24,8 +26,8 @@ export const profile = {
   name: "Eliesta Handitya",
   role: "Independent researcher · editor · writer",
   bio: [
-    "Eliesta Handitya (b. 1998) is an independent researcher, editor, and writer walking across interdisciplinary practice, she has been collaborating with various cultural institutions in Indonesia and internationally. Eliesta graduated in Cultural Anthropology from Universitas Gadjah Mada (2021) and trained as a spatial researcher/practitioner (2025–2026) in the MA Research Architecture at the Centre for Research Architecture, Goldsmiths, University of London, supported by Forensic Architecture scholarship.",
-    "She is interested in the intersectionalities between urban issues, social-technological studies, social-ecological justice, and cultural labour issues. Her work brings together ethnography, community facilitation, and the spatial/visual method to investigate how infrastructural development disrupts/destroys the rights of human and more-than-human life. She is also deepening her practice on how cultural and social movements become ways in weaving mutual collaboration, practicing collective care to sustain equality and justice, and creating space for communities to co-produce knowledge.",
+    "Eliesta Handitya (b. 1998) is an independent researcher, editor, and writer walking across interdisciplinary practice. She has been collaborating with various cultural institutions in Indonesia and internationally. Eliesta graduated in Cultural Anthropology from Universitas Gadjah Mada (2021) and trained as a spatial researcher/practitioner (2025–2026) in the MA Research Architecture at the Centre for Research Architecture, Goldsmiths, University of London, supported by Forensic Architecture scholarship.",
+    "She is interested in the intersectionalities between urban communities, social-technological studies, socioecological justice, and cultural labour issues. Her work brings together ethnography, community facilitation, and the spatial/visual method to investigate how infrastructural development disrupts/destroys the rights of human and more-than-human life. She is also deepening her practice on how cultural and social movements become ways in weaving mutual collaboration, practicing collective care to sustain equality and justice, and creating space to co-produce knowledge.",
   ],
   contacts: [{ label: "listahanditya@gmail.com", href: "mailto:listahanditya@gmail.com" }],
 };
@@ -37,15 +39,17 @@ export const cv: CvSection[] = [
       {
         period: "2025–2026",
         title: "MA Research Architecture",
-        place: "Centre for Research Architecture, Goldsmiths, University of London",
-        note: "Countermapping Mega Hydropower Frontier: The Case of Water and Land Expropriation by Poso Energy in Central Sulawesi — spatial investigation project",
-        href: "https://countermapping-poso-megahydrodam.com/",
-      },
-      {
-        period: "2026",
-        title: "MA Dissertation — Unseen Witnesses: An Invisible Socio-ecological Violence of the Poso Mega Hydropower Frontier",
-        place: "Goldsmiths, University of London",
-        href: "https://drive.google.com/file/d/1eufKkOZfoRH0_thM8LfG3v9DH9euWIi5/view?usp=sharing",
+        place: "the Centre for Research Architecture, Goldsmiths, University of London",
+        subs: [
+          {
+            title: "MA Final Studio Project — Countermapping Mega Hydropower Frontier: The Case of Water and Land Expropriation by Poso Energy in Central Sulawesi",
+            href: "https://countermapping-poso-megahydrodam.com/",
+          },
+          {
+            title: "MA Dissertation — Unseen Witnesses: An Invisible Socio-ecological Violence of the Poso Mega Hydropower Frontier",
+            href: "https://drive.google.com/file/d/1eufKkOZfoRH0_thM8LfG3v9DH9euWIi5/view?usp=sharing",
+          },
+        ],
       },
       {
         period: "2016–2021",
@@ -62,7 +66,7 @@ export const cv: CvSection[] = [
       {
         period: "Sep 2025 – Sep 2026",
         title: "Forensic Architecture Scholarship — fellowship awardee",
-        place: "MA Research Architecture, Goldsmiths, University of London",
+        place: "MA in Research Architecture, the Centre for Research Architecture, Goldsmiths, University of London",
         note: "Role: conducting academic research with various publication streams (website, video, dissertation, boardgame), collaborating with the grassroots community in Poso, the Institut Mosintuwu.",
       },
     ],
@@ -73,8 +77,8 @@ export const cv: CvSection[] = [
       {
         period: "Feb 2026 – present",
         title: "Part-time research investigator, ASF-ID (Architecture Sans Frontières-Indonesia), Malang chapter",
-        place: "Kanjuruhan police violence toward football supporters in 2022",
-        note: "Role: research dissemination strategist, spatial analyst.",
+        place: "spatial investigation of the Kanjuruhan police violence toward football supporters killing in 2022 (ongoing project)",
+        note: "Role: open source investigator and spatial analyst.",
       },
       {
         period: "Mar 2025",
@@ -95,13 +99,6 @@ export const cv: CvSection[] = [
         place: "Yamaguchi Center for Arts and Media [YCAM], Japan",
         note: "Role: research planning and facilitation, ethnography researcher and facilitator for public activation in Japan, co-writer and co-editor for the exhibition’s publication.",
         href: "https://artnewsjapan.com/article/1191",
-      },
-      {
-        period: "Nov 2023",
-        title: "Editor and writer — “Displaced, Went to Some(No)Where”",
-        place: "Illustrated book on Vietnamese refugees in Galang Island, Batam, Indonesia",
-        note: "Role: editing, coordinating, and co-lead editorial process.",
-        href: "https://drive.google.com/file/d/1y9kNMi3RyJqXaAxi4QaIZE6YkB087OKz/view?usp=sharing",
       },
       {
         period: "Jul – Oct 2022",
@@ -130,13 +127,6 @@ export const cv: CvSection[] = [
         note: "Role: research planning and facilitation, fieldwork coordinator in West Java, writer and editor for the final report.",
         href: "https://designethno.id/",
       },
-      {
-        period: "2019 – present",
-        title: "Research member, Bakudapan Food Study Group",
-        place: "Art collective, Yogyakarta",
-        note: "Role: curatorial thinking and decision making, writing and editing publication materials.",
-        href: "https://bakudapan.com/en/",
-      },
     ],
   },
   {
@@ -146,16 +136,17 @@ export const cv: CvSection[] = [
         period: "Apr 2023",
         title: "Guest lecturer, Musashino Art University",
         place: "Art and Communication online class on “The Flavour of Power” (YCAM)",
+        note: "Role: co-facilitating the class in discussing food and politics in Indonesia during Japan colonisation.",
       },
       {
         period: "1–3 Dec 2022",
         title: "Presenter, Climate Futures #1: Cultures, Climate Crisis and Disappearing Ecologies",
-        place: "NTU Centre for Contemporary Art Singapore and KONNECT ASEAN, Jakarta — Struggles for Sovereignty",
+        place: "NTU Centre for Contemporary Art Singapore and KONNECT ASEAN, Jakarta — Struggles for Sovereignty (presented in English)",
       },
       {
         period: "Oct – Nov 2022",
         title: "Co-organiser, The Soils Project Workshop",
-        place: "with TarraWarra Museum of Art and Van Abbemuseum — Healesville, Victoria, Australia",
+        place: "with TarraWarra Museum of Art and Van Abbemuseum — Healesville, Victoria, Australia (presented in English)",
       },
     ],
   },
@@ -165,33 +156,38 @@ export const cv: CvSection[] = [
       {
         period: "18–20 Nov 2026",
         title: "Facilitator, The Hunger Tales boardgame — UK edition",
-        place: "with curator Matthew Austin, Bristol, supported by British Council",
+        place: "a negotiation-based role-play game on food and geopolitics, with curator Matthew Austin, Bristol, supported by British Council",
+        note: "Role: co-facilitating game playing and discussion about the food systems and how it impacts farmers in the UK.",
       },
       {
         period: "Oct – Nov 2026",
         title: "Co-organiser, What Comes After Fire(s)? — solidarity fundraiser for Kalimantan forest fire",
         place: "with Reference Point, London",
+        note: "Role: leading and coordinating with the collaborators and beneficiaries in London and the grassroots communities in Central and West Kalimantan.",
       },
       {
         period: "May 2026",
-        title: "Co-organiser, screening of “Pig Feast: Colonialism in Our Time”",
-        place: "with Reference Point, London & WITNESS, New York",
+        title: "Co-organiser, independent screening of “Pig Feast: Colonialism in Our Time”",
+        place: "documentary of Indonesia’s colonisation of Papua directed by Dandhy Dwi Laksono and Cypri Paju Dale — with Reference Point (London) & WITNESS (New York)",
+        note: "Role: leading and coordinating the event with the collaborators, organising publishing materials for the invitee and public.",
       },
       {
         period: "Jul 2022 – Jun 2023",
         title: "Co-curator, “School of Soil Futures”",
-        place: "Struggles for Sovereignty with Arts Catalyst (UK), supported by British Council",
+        place: "an online school for soils practitioners — Struggles for Sovereignty with Arts Catalyst (UK), 6 online sessions supported by British Council",
+        note: "Role: co-curating the online pedagogy space with a UK-based organisation, writing and editing publication materials, co-facilitating classes.",
         href: "https://soilfutures.artscatalyst.org/the-school-of-soil-futures/",
       },
       {
         period: "May 2021 – 2025",
         title: "Co-curator, “The Soils Project”",
-        place: "Struggles for Sovereignty, Van Abbemuseum (NL), TarraWarra Museum of Art (AU)",
+        place: "long-term curatorial research project on decolonisation practice — Struggles for Sovereignty (ID), Van Abbemuseum (NL), TarraWarra Museum of Art (AU)",
+        note: "Role: curatorial thinking and decision making, writing and editing publication materials for 4 years, co-facilitating discussion with Indigenous communities across Indonesia and among collaborators.",
       },
       {
         period: "Oct – Nov 2024",
         title: "Artist, Spicebond: Indische Keuken (with Ersya Ruswandono)",
-        place: "ICAD 2024: Unexpected, Grandkemang, Jakarta Selatan",
+        place: "exploring food and gender in urban Dutch-Indies colonial cities — ICAD 2024: Unexpected, Grandkemang, Jakarta Selatan",
       },
       {
         period: "Jun – Nov 2024",
@@ -207,11 +203,13 @@ export const cv: CvSection[] = [
         period: "Nov 2023",
         title: "Collaborator, The Hunger Tales exhibition",
         place: "Bakudapan × SimpaSio Institute × Forum Sudut Pandang, Jakarta",
+        note: "Role: co-organising exhibition strategy and facilitating discussion on the residency experience in Jakarta.",
       },
       {
         period: "Aug 2023",
         title: "Artist resident, Pekan Kebudayaan Nasional 2023",
         place: "with SimpaSio Institute and Bakudapan, Larantuka, East Nusa Tenggara",
+        note: "Role: organising residency and research about food systems and culture in Larantuka through the boardgame and filmmaking.",
       },
       {
         period: "Nov 2021",
@@ -227,25 +225,35 @@ export const cv: CvSection[] = [
         period: "Aug 2024 – Sep 2026",
         title: "Book editor (EN), MULTIDOSE",
         place: "Local Architecture Bureau (LAB), Bandung",
-        note: "Role: leading team for the end-to-end editorial thinking and decision making from research to publication.",
+        note: "Role: leading an interdisciplinary team (writer, architects, and designers) for the end-to-end editorial thinking and decision making from research to publication.",
         href: "https://www.l-a-b.id/",
       },
       {
         period: "Jan 2025 – Jul 2026",
         title: "Book editor, “Yang Datang Setelah Jawaban” (ID)",
-        place: "Memoir of Lian Gogali, Institut Mosintuwu",
+        place: "memoir of Lian Gogali, community leader of Institut Mosintuwu, a grassroots organisation focused on women’s reconciliation in post-conflict Poso and socio-ecological justice",
+        note: "Role: editing, coordinating, and co-lead editorial process of the memoir.",
         href: "https://nemupublishing.com/buku/yang-datang-setelah-jawaban/",
       },
       {
         period: "Oct 2025",
         title: "Editor, “Buku Putih Valuasi Kerusakan Rempang Eco City” (EN/ID)",
         place: "Trend Asia and Transparency International Indonesia",
+        note: "Role: editing, coordinating, and co-lead editorial process.",
         href: "https://ti.or.id/wp-content/uploads/2026/01/White-Paper_-Economic-Valuation-of-Rempang-Eco-City-_Eng.pdf",
+      },
+      {
+        period: "Nov 2023",
+        title: "Editor and writer — “Displaced, Went to Some(No)Where”",
+        place: "illustrated book exploring the historical narratives of Vietnam refugees in Galang Island, Batam, Indonesia post Vietnam War (ID)",
+        note: "Role: editing, coordinating, and co-lead editorial process.",
+        href: "https://drive.google.com/file/d/1y9kNMi3RyJqXaAxi4QaIZE6YkB087OKz/view?usp=sharing",
       },
       {
         period: "Jul 2019",
         title: "Co-editor, UNFPA Rapid Assessment of gender-based violence",
-        place: "“Suara-Suara Perempuan Menolak Kekerasan Berbasis Gender Pasca Bencana di Sulawesi Tengah” — Palu, Sigi, Donggala",
+        place: "“Suara-Suara Perempuan Menolak Kekerasan Berbasis Gender Pasca Bencana di Sulawesi Tengah” (ID) — Palu, Sigi, Donggala, Central Sulawesi",
+        note: "Role: copyediting and coordinating with the editing supervisor.",
       },
     ],
   },
@@ -255,7 +263,7 @@ export const cv: CvSection[] = [
       {
         period: "29 Feb – 3 Mar 2024",
         title: "Cultural interpreter, Independent Curators International (ICI) Curatorial Intensive",
-        place: "Yogyakarta",
+        place: "Yogyakarta (presented in English)",
       },
     ],
   },
@@ -265,13 +273,15 @@ export const cv: CvSection[] = [
       {
         period: "2020 – present",
         title: "Co-founder, Struggles for Sovereignty: Land, Water, Farming, Food (SFS)",
-        place: "Collective platform focusing on social and ecological justice",
+        place: "a collective platform focusing on social and ecological justice",
+        note: "Role: curatorial thinking and decision making, writing and editing publication materials for 4 years, co-facilitating discussion with collaborators (artists, academia, activists and practitioners).",
         href: "https://strugglesforsovereignty.net/",
       },
       {
         period: "2019 – present",
         title: "Research member, Bakudapan Food Study Group",
-        place: "Yogyakarta",
+        place: "an art collective in Yogyakarta discussing food & climate issues through ethnographic narrative, workshop, performance, residency, boardgame, film, and other visual registers",
+        note: "Role: curatorial thinking and decision making, writing and editing publication materials.",
         href: "https://bakudapan.com/en/",
       },
       {
@@ -282,7 +292,7 @@ export const cv: CvSection[] = [
       {
         period: "2019 – present",
         title: "Co-founder, Poppakultura",
-        place: "Independent editorial project spreading critical thought through popular publication platforms",
+        place: "an independent editorial project spreading critical thought and ideas through popular publication platforms",
       },
     ],
   },

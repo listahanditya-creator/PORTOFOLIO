@@ -25,7 +25,7 @@ export default function LinkCard({ href, label }: { href: string; label: string 
         // eslint-disable-next-line @next/next/no-img-element
         <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
       ) : (
-        <span className="flex h-full w-full items-end p-3 text-[1.05rem] leading-tight">{label}</span>
+        <span className="font-title flex h-full w-full items-end p-4 text-[1.6rem] leading-[1.05] text-pink">{label}</span>
       )}
       {isBook && (
         <span className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/30 to-transparent" />
@@ -33,7 +33,7 @@ export default function LinkCard({ href, label }: { href: string; label: string 
     </span>
   );
   const caption = <span className="mt-2 inline box text-[1.05rem] group-hover:italic">{label}</span>;
-  const width = isBook ? "w-44" : "w-56";
+  const width = isBook ? "w-56 md:w-64" : "w-80 md:w-96";
 
   if (!embed) {
     return (

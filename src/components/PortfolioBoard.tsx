@@ -1,10 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { Category, PortfolioItem } from "@/data/portfolio";
 import Gallery from "@/components/Gallery";
+import BookViewer from "@/components/BookViewer";
 import LinkCard from "@/components/LinkCard";
+import { linkThumb } from "@/lib/linkThumb";
+
+/** Picture on a note: its own photo, otherwise the thumbnail of its first link. */
+const coverOf = (item: PortfolioItem) =>
+  item.images?.[0] ?? item.links?.map((l) => linkThumb(l.href)).find(Boolean);
 
 // note colours from the palette
 const NOTE_COLORS = ["#ff4433", "#f7962f", "#a0122f", "#5e4a33"];
@@ -23,29 +29,27 @@ function rng(seed: number) {
   };
 }
 
-/** Spread notes over the whole board: each note goes where it is farthest from the others. */
-function spread(n: number, w: number, h: number, noteW: number, noteH: number, rand: () => number): Pos[] {
-  const out: Pos[] = [];
-  const maxX = Math.max(0, w - noteW);
-  const maxY = Math.max(0, h - noteH);
-  for (let i = 0; i < n; i++) {
-    let best: Pos = { x: rand() * maxX, y: rand() * maxY };
-    let bestD = -1;
-    for (let k = 0; k < 40; k++) {
-      const c = { x: rand() * maxX, y: rand() * maxY };
-      let d = Infinity;
-      for (const p of out) d = Math.min(d, Math.hypot((p.x - c.x) / noteW, (p.y - c.y) / noteH));
-      if (d > bestD) {
-        bestD = d;
-        best = c;
-      }
-    }
-    out.push(best);
-  }
-  return out;
+/**
+ * Loose grid: every note has its own cell (so nothing piles up), but sits a little
+ * off-centre, with alternate columns staggered down, so it still reads as organic.
+ */
+function looseGrid(n: number, w: number, noteW: number, noteH: number, rand: () => number) {
+  const cols = Math.max(2, Math.floor(w / (noteW * 1.22)));
+  const cellW = w / cols;
+  const rowH = noteH * 1.14;
+  const slackX = Math.max(0, cellW - noteW);
+  const pos: Pos[] = Array.from({ length: n }, (_, i) => {
+    const c = i % cols;
+    const r = Math.floor(i / cols);
+    const x = c * cellW + slackX / 2 + (rand() - 0.5) * (slackX + noteW * 0.55);
+    const y = 12 + r * rowH + (c % 2) * rowH * 0.3 + (rand() - 0.5) * noteH * 0.55;
+    return { x: Math.min(Math.max(0, x), w - noteW), y: Math.max(0, y) };
+  });
+  const rows = Math.ceil(n / cols);
+  return { pos, h: rows * rowH + rowH * 0.45 };
 }
 
-const tiltOf = (i: number) => Math.sin(i * 12.9898) * 5; // degrees
+const tiltOf = (i: number) => Math.sin(i * 12.9898) * 6; // degrees
 
 type Props = { items: PortfolioItem[]; categories: Category[] };
 
@@ -61,6 +65,11 @@ export default function PortfolioBoard({ items, categories }: Props) {
   const [active, setActive] = useState<Category | null>(initialCategory);
   const [open, setOpen] = useState<PortfolioItem | null>(initialOpen);
   const drag = useRef<{ i: number; sx: number; sy: number; ox: number; oy: number; moved: boolean } | null>(null);
+  // the note a project was opened from, so the panel can grow out of it and shrink back into it
+  const originEl = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
 
   // lay the notes out over the board's real width
   const layout = useCallback(
@@ -70,10 +79,9 @@ export default function PortfolioBoard({ items, categories }: Props) {
       const w = board.clientWidth;
       const noteW = w < 640 ? 140 : 190;
       const noteH = noteW * 1.25;
-      const perRow = Math.max(2, Math.floor(w / (noteW * 1.25)));
-      const h = Math.max(560, Math.ceil(items.length / perRow) * noteH * 1.05 + noteH * 0.2);
-      setSize({ w, h, noteW });
-      setPos(spread(items.length, w, h, noteW, noteH, seeded ? rng(7) : Math.random));
+      const { pos, h } = looseGrid(items.length, w, noteW, noteH, seeded ? rng(7) : Math.random);
+      setSize({ w, h: Math.max(560, h), noteW });
+      setPos(pos);
     },
     [items.length],
   );
@@ -112,13 +120,64 @@ export default function PortfolioBoard({ items, categories }: Props) {
     setPos((p) => p.map((v, k) => (k === d.i ? { x, y } : v)));
   };
 
-  const onPointerUp = (item: PortfolioItem) => () => {
-    const d = drag.current;
-    drag.current = null;
-    if (d && !d.moved) setOpen(item);
+  const openFrom = (item: PortfolioItem, el: HTMLElement) => {
+    originEl.current = el;
+    setOpen(item);
   };
 
-  const close = useCallback(() => setOpen(null), []);
+  const onPointerUp = (item: PortfolioItem) => (e: React.PointerEvent<HTMLButtonElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    if (d && !d.moved) openFrom(item, e.currentTarget);
+  };
+
+  const reducedMotion = () =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** transform that makes the panel sit exactly over the note it came from */
+  const fromNote = () => {
+    const panel = panelRef.current;
+    const note = originEl.current;
+    if (!panel || !note || !note.isConnected) return null;
+    const t = panel.getBoundingClientRect();
+    const o = note.getBoundingClientRect();
+    return `translate(${o.left - t.left}px, ${o.top - t.top}px) scale(${o.width / t.width}, ${o.height / t.height})`;
+  };
+
+  // open: grow the panel out of the note
+  useLayoutEffect(() => {
+    if (!open || reducedMotion()) return;
+    const panel = panelRef.current;
+    overlayRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    if (!panel) return;
+    const start = fromNote();
+    panel.animate(
+      start
+        ? [{ transform: start, opacity: 0.7 }, { transform: "none", opacity: 1 }]
+        : [{ transform: "translateY(10px) scale(0.985)", opacity: 0 }, { transform: "none", opacity: 1 }],
+      { duration: 460, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }, [open]);
+
+  // close: shrink the panel back into its note, then remove it
+  const close = useCallback(() => {
+    const panel = panelRef.current;
+    if (closing.current) return;
+    if (!panel || reducedMotion()) return setOpen(null);
+    closing.current = true;
+    const end = fromNote();
+    overlayRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" });
+    const anim = panel.animate(
+      end
+        ? [{ transform: "none", opacity: 1 }, { transform: end, opacity: 0.6 }]
+        : [{ opacity: 1 }, { opacity: 0 }],
+      { duration: 360, easing: "cubic-bezier(0.4, 0, 0.6, 1)", fill: "forwards" },
+    );
+    anim.onfinish = () => {
+      closing.current = false;
+      setOpen(null);
+    };
+  }, []);
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = "hidden";
@@ -157,8 +216,8 @@ export default function PortfolioBoard({ items, categories }: Props) {
                 onPointerDown={onPointerDown(i)}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp(item)}
-                onKeyDown={(e) => e.key === "Enter" && setOpen(item)}
-                className="group absolute flex cursor-grab touch-none flex-col p-2.5 text-left text-black shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[opacity] duration-200 active:cursor-grabbing"
+                onKeyDown={(e) => e.key === "Enter" && openFrom(item, e.currentTarget)}
+                className="group absolute flex cursor-grab touch-none flex-col p-2.5 text-left text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-[opacity] duration-200 active:cursor-grabbing"
                 style={{
                   width: size.noteW,
                   left: pos[i].x,
@@ -171,12 +230,17 @@ export default function PortfolioBoard({ items, categories }: Props) {
                 }}
               >
                 <span className="block aspect-[4/3] w-full overflow-hidden bg-black/15">
-                  {item.images?.[0] && (
+                  {coverOf(item) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.images[0]} alt="" draggable={false} className="h-full w-full object-cover" />
+                    <img src={coverOf(item)} alt="" draggable={false} className="h-full w-full object-cover" />
+                  ) : (
+                    // no picture anywhere: a typographic cover so the note never looks empty
+                    <span className="font-title flex h-full w-full items-end bg-white/85 p-2.5 text-[1.35rem] leading-[1.02] text-pink">
+                      {item.title}
+                    </span>
                   )}
                 </span>
-                <span className="mt-2 block text-[1.05rem] leading-[1.02] group-hover:italic">{item.title}</span>
+                <span className="font-title mt-2 block text-[1.15rem] leading-[1.02] group-hover:italic">{item.title}</span>
                 <span className="mt-1 block text-[0.8rem] leading-tight">
                   {item.category}, {item.year}
                 </span>
@@ -191,23 +255,46 @@ export default function PortfolioBoard({ items, categories }: Props) {
           aria-modal="true"
           aria-label={open.title}
           className="fixed inset-0 overflow-y-auto"
-          // inline so the page is always opaque and above the notes
-          style={{ zIndex: 1000, background: "#d4d4d4", color: "#000" }}
+          style={{ zIndex: 1000 }}
+          onClick={close}
         >
-          <button
-            onClick={close}
-            className="plain-link fixed right-5 top-5 text-[1.15rem] md:right-6 md:top-6"
-            style={{ zIndex: 1001 }}
+          {/* the board stays faintly visible behind the project; click outside to close */}
+          <div
+            ref={overlayRef}
+            aria-hidden
+            className="fixed inset-0"
+            style={{ background: "rgba(255,255,255,0.62)", backdropFilter: "blur(2px)" }}
+          />
+          <article
+            ref={panelRef}
+            onClick={(e) => e.stopPropagation()}
+            className="relative mx-3 my-6 origin-top-left px-5 pb-16 pt-14 shadow-[0_10px_40px_rgba(36,19,38,0.25)] md:mx-auto md:my-14 md:w-[min(64rem,88vw)] md:px-11 md:pt-16"
+            // tinted with the colour of the note it opened from, with a band of that colour on top
+            style={{
+              background: `color-mix(in srgb, ${colorOf(items.indexOf(open))} 14%, #e4e1e1)`,
+              color: "#241326",
+            }}
           >
-            Close
-          </button>
-          <article className="px-5 pb-24 pt-20 md:px-11 md:pt-24">
-            <div className="max-w-[46rem] text-[1.15rem] leading-[1.15]">
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-2.5"
+              style={{ background: colorOf(items.indexOf(open)) }}
+            />
+            <button
+              onClick={close}
+              aria-label="Close" title="Close"
+              className="plain-link absolute right-5 top-5 text-[1.6rem] leading-none md:right-6 md:top-6"
+            >
+              ✕
+            </button>
+            <div>
               <h2 className="lede">{open.title}</h2>
-              <p>
+              <p className="mt-1">
                 {open.category}, {open.year}
               </p>
-              <p className="mt-6">{open.summary}</p>
+              <div className="reading mt-6">
+                <p>{open.summary}</p>
+              </div>
             </div>
             {open.links && open.links.length > 0 && (
               <ul className="mt-8 flex flex-wrap items-end gap-6">
@@ -218,7 +305,12 @@ export default function PortfolioBoard({ items, categories }: Props) {
                 ))}
               </ul>
             )}
-            {open.images && open.images.length > 0 && <Gallery images={open.images} title={open.title} />}
+            {open.images && open.images.length > 0 &&
+              (open.book ? (
+                <BookViewer pages={open.images} title={open.title} layout={open.book} />
+              ) : (
+                <Gallery images={open.images} title={open.title} />
+              ))}
           </article>
         </div>
       )}

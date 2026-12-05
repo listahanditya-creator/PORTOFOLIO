@@ -2,9 +2,10 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #000000;
+  --foreground: #241326; /* deep aubergine ink: dark, but warmer and livelier than pure black */
   --grey: #a7a7a7;
-  --pink: #e6007e; /* deep pink for the small bold meta text */
+  --pink: #e6007e; /* deep pink: titles, subtitles, meta text and highlights */
+  --yellow: #f6fcab; /* pale lemon on pink highlights: ~4.2:1 contrast (the PDF's #c7db49 was ~2.9:1) */
   --paper: #d4d4d4; /* project page background */
 
   /* palette (from "colour pallete.jpg") — used only for the notes */
@@ -20,6 +21,7 @@
   --color-grey: var(--grey);
   --color-paper: var(--paper);
   --color-pink: var(--pink);
+  --color-yellow: var(--yellow);
   --font-sans: var(--font-body), Arial, sans-serif;
 }
 
@@ -29,6 +31,56 @@ body {
   font-family: var(--font-body), Arial, sans-serif;
   font-stretch: 100%;
   letter-spacing: 0;
+}
+
+/* ── Title font: Moret ──────────────────────────────────────
+   Uses Moret from an Adobe Fonts kit ("moret") or installed on the
+   computer ("Moret"); otherwise DM Serif Display stands in.          */
+:root {
+  --font-title: "moret", "Moret", var(--font-title-fallback), Georgia, serif;
+}
+
+h1,
+h2,
+.font-title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* titles and subtitles are pink (note titles on coloured notes stay black) */
+h1,
+h2,
+.subtitle {
+  color: var(--pink);
+}
+
+/* page titles (Curriculum Vitae, Portfolio, project names) */
+h1,
+h1.lede,
+h2.lede {
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.9rem);
+  line-height: 1.1;
+}
+
+/* section subtitles inside the CV */
+h2.section {
+  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.85rem);
+  line-height: 1.15;
+}
+
+/* ── Reading text (bio, project descriptions) ────────────────
+   ~65 characters per line and generous line spacing, the range
+   that reads most comfortably on screen.                            */
+.reading {
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 65ch;
+  text-wrap: pretty; /* avoids single words left alone on the last line */
+  hanging-punctuation: first;
+}
+.reading p + p {
+  margin-top: 1em;
 }
 
 /* big running text */
@@ -47,10 +99,11 @@ body {
 }
 
 @layer components {
-  /* black box link — white on black, italic on hover */
+  /* highlight link — yellow on pink like the CV & Portfolio PDF, italic on hover */
   .box {
-    background: #000;
-    color: #fff;
+    background: var(--pink);
+    color: var(--yellow);
+    font-weight: 500; /* a touch heavier so light-on-pink stays crisp */
     padding: 0 0.08em;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -67,8 +120,25 @@ body {
   }
 }
 
-::selection { background: #000; color: #fff; }
+::selection { background: var(--pink); color: var(--yellow); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Book viewer page turns ─────────────────────────────────── */
+@keyframes book-turn-next {
+  from { transform: rotateY(-18deg) translateX(24px); opacity: 0; transform-origin: left center; }
+  to   { transform: none; opacity: 1; transform-origin: left center; }
+}
+@keyframes book-turn-prev {
+  from { transform: rotateY(18deg) translateX(-24px); opacity: 0; transform-origin: right center; }
+  to   { transform: none; opacity: 1; transform-origin: right center; }
+}
+.book-turn-next { animation: book-turn-next 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.book-turn-prev { animation: book-turn-prev 0.42s cubic-bezier(0.2, 0.8, 0.2, 1); }

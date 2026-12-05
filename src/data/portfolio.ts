@@ -27,6 +27,8 @@ export type PortfolioItem = {
   summary: string;
   color?: string;
   images?: string[];
+  /** images are pages of a document: read them as a book instead of a photo grid */
+  book?: "single" | "spread";
   links?: PortfolioLink[];
 };
 
@@ -35,16 +37,44 @@ const imgs = (slug: string, n: number) =>
 
 export const portfolio: PortfolioItem[] = [
   {
+    slug: "countermapping-poso",
+    title: "Countermapping Mega Hydropower Frontier",
+    category: "Research",
+    year: "2025–2026",
+    summary:
+      "MA Final Studio Project, MA Research Architecture, the Centre for Research Architecture, Goldsmiths, University of London. Countermapping Mega Hydropower Frontier: The Case of Water and Land Expropriation by Poso Energy in Central Sulawesi.",
+    images: ["/thumbs/4fa3ff93f76d.jpg"],
+    links: [{ label: "Visit the project", href: "https://countermapping-poso-megahydrodam.com/" }],
+  },
+  {
+    slug: "unseen-witnesses",
+    title: "Unseen Witnesses",
+    category: "Research",
+    year: "2026",
+    summary:
+      "MA Dissertation, MA Research Architecture, the Centre for Research Architecture, Goldsmiths, University of London. Unseen Witnesses: An Invisible Socio-ecological Violence of the Poso Mega Hydropower Frontier.",
+    // all 72 pages of the final dissertation (submitted 10 Sep 2026), read as a page gallery
+    images: Array.from({ length: 72 }, (_, i) => `/portfolio/dissertation/page-${String(i + 1).padStart(2, "0")}.jpg`),
+    book: "single",
+    links: [
+      {
+        label: "Dissertation (PDF)",
+        href: "https://drive.google.com/file/d/1eufKkOZfoRH0_thM8LfG3v9DH9euWIi5/view?usp=sharing",
+      },
+    ],
+  },
+  {
     slug: "multidose",
     title: "MULTIDOSE",
     category: "Editorial Projects",
     year: "2024–2026",
     summary:
       "Multidose is a monograph of LAB, a Bandung-based design entity that embraces the process of thinking, learning, and exploring. Presented in slice-of-life documentations from a decade of their design journey, this book extracts an array of daily archives involving design methods and manifestations from the LAB point of view. This book is a go-to daily dose to celebrate the readers’ passion for diving into architectural practices. From years of a roller coaster ride and bittersweet moments conveyed in this book, Multidose will shed light as a guide toward the long walks architects take in learning and inhabiting the world.",
-    // pages of "LAB _DD_09_Last Updated.pdf" (cover, title, colophon, contents, preface)
-    images: Array.from({ length: 7 }, (_, i) => `/portfolio/multidose-book-${i + 1}.jpg`),
+    // pages of the excerpt "Multidose_LAB.pdf" (cover, title, colophon, contents, preface, Part I)
+    images: Array.from({ length: 8 }, (_, i) => `/portfolio/multidose-book-${i + 1}.jpg`),
+    book: "spread", // the excerpt's pages are already two-page spreads
     links: [
-      { label: "Open PDF", href: "/portfolio/multidose-excerpt.pdf" },
+      { label: "Excerpt", href: "/portfolio/multidose-excerpt.pdf" },
       { label: "Local Architecture Bureau", href: "https://www.l-a-b.id/" },
     ],
   },
@@ -63,7 +93,14 @@ export const portfolio: PortfolioItem[] = [
     category: "Community Works",
     year: "2026",
     summary: "Solidarity fundraiser for the Kalimantan forest fires, collaborating with Reference Point, London.",
-    images: imgs("what-comes-after-fires", 4),
+    images: [
+      "/portfolio/what-comes-after-fires-poster.jpg",
+      "/portfolio/what-comes-after-fires-1.jpg",
+      "/portfolio/what-comes-after-fires-3.jpg",
+      "/portfolio/what-comes-after-fires-4.jpg",
+      "/portfolio/what-comes-after-fires-content-1.jpg",
+      "/portfolio/what-comes-after-fires-content-2.jpg",
+    ],
   },
   {
     slug: "twioh",

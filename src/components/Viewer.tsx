@@ -45,8 +45,8 @@ export default function Viewer({
               New tab
             </a>
           )}
-          <button onClick={onClose} className="plain-link">
-            Close
+          <button onClick={onClose} aria-label="Close" title="Close" className="plain-link text-[1.6rem] leading-none">
+            ✕
           </button>
         </span>
       </div>
